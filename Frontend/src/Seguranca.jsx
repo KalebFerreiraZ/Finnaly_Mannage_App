@@ -220,7 +220,7 @@ function Seguranca() {
         {dados && (
 
           <div className="tabela-container">
-
+              <p>OBS: _id é uma informação irrelevante, nao se preocupe</p>
             <table>
 
               <thead>
