@@ -26,7 +26,7 @@ function App() {
 
     try {
       if(!mes){
-        setMessage('Selecione Um MÊS!')
+        setMessage('Selecione Um Mês!')
         return;
       }
       const response = await fetch("https://horizonte-api-consulta-001-admin1234.onrender.com/read", {
@@ -82,7 +82,7 @@ function App() {
         <option value="">Selecione um mês</option>
         <option value="janeiro">Janeiro</option>
         <option value="fevereiro">Fevereiro</option>
-        <option value="março">Março</option>
+        <option value="marco">Março</option>
         <option value="abril">Abril</option>
         <option value="maio">Maio</option>
         <option value="junho">Junho</option>
@@ -101,8 +101,8 @@ function App() {
             onChange={(e) => setMatricula(e.target.value)}
           />
 
-          <button onClick={req}>
-            Consultar
+          <button onClick={req} disabled={loading}>
+            {loading ? "Consultando..." : "Consultar"}
           </button>
         </div>
 

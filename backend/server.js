@@ -1,42 +1,84 @@
 import express from "express";
 import cors from "cors";
-import db from "./db.js";
+import db, { dbCombustivel, dbSeg } from "./db.js";
 
 const app = express();
 
+const allowedOrigins = [
+    "https://finnaly-mannage-app.vercel.app",
+    process.env.FRONTEND_URL
+].filter(Boolean);
+
 app.use(cors({
-    origin: 'https://finnaly-mannage-app.vercel.app'
-}));
-app.use(express.json());
-
-// Identifica a collection correspondente ao mês atual.
-
-// Rota para consultar um usuário pela matrícula.
-app.put("/read", async (req, res) => {
-    try {
-        const matricula = req.body.matricula
-        const mes = req.body.mes
-
-        // Valida a matrícula recebida.
-        if (
-            matricula === undefined ||
-            matricula === null ||
-            String(matricula).trim() === ""
-        ) {
-            return res.status(400).json({
-                message: "Informe uma matrícula válida."
-            });
+    origin(origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
         }
 
-        // Obtém a collection do mês atual.
-        const collection = db.collection(mes)
+        return callback(new Error("Origem nao permitida pelo CORS."));
+    }
+}));
 
-        // Procura o usuário pela matrícula.
-        const usuario = await collection.findOne({
-            matricula: String(matricula).trim()
+app.use(express.json());
+
+// Meses permitidos para selecionar collections.
+const meses = [
+    "janeiro",
+    "fevereiro",
+    "marco",
+    "abril",
+    "maio",
+    "junho",
+    "julho",
+    "agosto",
+    "setembro",
+    "outubro",
+    "novembro",
+    "dezembro"
+];
+
+// Validação compartilhada.
+function validarDados(req, res) {
+    const matricula = String(req.body?.matricula ?? "").trim();
+    const mes = req.body?.mes;
+
+    if (!/^[0-9]{3,20}$/.test(matricula)) {
+        res.status(400).json({
+            message: "Matrícula inválida."
         });
 
-        // Caso a matrícula não exista.
+        return null;
+    }
+
+    if (typeof mes !== "string" || !meses.includes(mes)) {
+        res.status(400).json({
+            message: "Mês inválido."
+        });
+
+        return null;
+    }
+
+    return { matricula, mes };
+}
+
+// Função compartilhada para consultar os bancos.
+async function consultarUsuario(database, req, res, nomeBanco) {
+    try {
+        const dados = validarDados(req, res);
+
+        if (!dados) return;
+
+        const { matricula, mes } = dados;
+
+        // Seleciona a collection correspondente ao mês.
+        const collectionName = mes;
+        const collection = database.collection(collectionName);
+
+        // Procura o motorista pela matrícula.
+        const usuario = await collection.findOne({
+            matricula: matricula
+        });
+
         if (!usuario) {
             return res.status(404).json({
                 message: "Usuário não encontrado."
@@ -44,23 +86,66 @@ app.put("/read", async (req, res) => {
         }
 
         // Retorna os dados encontrados.
-        return res.status(200).json({dados:usuario});
+        return res.status(200).json({
+            dados: usuario
+        });
 
     } catch (error) {
-        console.error("Erro ao consultar usuário:", error);
+        console.error(`Erro ao consultar ${nomeBanco}:`, error);
 
         return res.status(500).json({
-            message: "Erro interno ao consultar usuário."
+            message: `Erro interno ao consultar ${nomeBanco}.`
         });
     }
+}
+
+// ==========================================
+// RV / DIÁRIAS
+// ==========================================
+
+app.put("/read", async (req, res) => {
+    return consultarUsuario(db, req, res, "RV / Diárias");
 });
 
-// Rota básica para verificar se o servidor está funcionando.
+// ==========================================
+// CONSUMOS / COMBUSTÍVEL
+// ==========================================
+
+app.put("/consumos", async (req, res) => {
+    return consultarUsuario(
+        dbCombustivel,
+        req,
+        res,
+        "Consumos"
+    );
+});
+
+// ==========================================
+// SEGURANÇA
+// ==========================================
+
+app.put("/segurança", async (req, res) => {
+    return consultarUsuario(
+        dbSeg,
+        req,
+        res,
+        "Segurança"
+    );
+});
+
+// ==========================================
+// TESTE DO SERVIDOR
+// ==========================================
+
 app.get("/", (req, res) => {
     res.status(200).json({
         message: "Servidor funcionando!"
     });
 });
+
+// ==========================================
+// INICIALIZAÇÃO
+// ==========================================
 
 const PORT = process.env.PORT || 3001;
 
