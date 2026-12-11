@@ -80,7 +80,7 @@ function Consumos() {
             <img src={logoHorizonte} alt="Logo Horizonte" />
           </div>
 
-          <h1>Consultas de Consumo</h1>
+          <h1>Consulte a sua Media</h1>
 
           <p>
             Digite sua matrícula para consultar suas informações.
