@@ -54,7 +54,7 @@ function Seguranca() {
 
     try {
       const response = await fetch(
-        "https://horizonte-api-consulta-001-admin1234.onrender.com/segurança",
+        "https://horizonte-api-consulta-001-admin1234.onrender.com/seguranca",
         {
           method: "PUT",
           headers: {

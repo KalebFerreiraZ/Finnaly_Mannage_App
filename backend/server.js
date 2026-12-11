@@ -124,7 +124,7 @@ app.put("/consumos", async (req, res) => {
 // SEGURANÇA
 // ==========================================
 
-app.put("/segurança", async (req, res) => {
+app.put("/seguranca", async (req, res) => {
     return consultarUsuario(
         dbSeg,
         req,
