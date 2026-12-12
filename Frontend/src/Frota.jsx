@@ -75,10 +75,10 @@ function Frota() {
             <img src={logoHorizonte} alt="Logo Horizonte" />
           </div>
 
-          <h1>Consulte os Dados da Frota</h1>
+          <h1>Consulte os Dados da Preventiva</h1>
           <p>Digite o número da frota para consultar suas informações.</p>
         </div>
-
+        
         <div className="seletor-mes">
           <label htmlFor="mes">Selecione o mês:</label>
 
