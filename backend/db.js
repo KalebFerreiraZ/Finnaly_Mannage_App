@@ -16,5 +16,6 @@ console.log("Conectado ao MongoDB!");
 const db = client.db("sample_mflix");
 const dbSeg = client.db('H_segurança')
 const dbCombustivel = client.db('H_consumo')
+const dbFrota = client.db('H_Frota')
 export default db;
-export {dbCombustivel,dbSeg}
+export { dbCombustivel, dbSeg, dbFrota }

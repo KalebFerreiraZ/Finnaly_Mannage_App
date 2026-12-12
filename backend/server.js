@@ -1,17 +1,19 @@
 import express from "express";
 import cors from "cors";
-import db, { dbCombustivel, dbSeg } from "./db.js";
+import db, { dbCombustivel, dbSeg, dbFrota } from "./db.js";
 
 const app = express();
+
+const normalizeOrigin = (origin) => origin?.replace(/\/+$/, "");
 
 const allowedOrigins = [
     "https://finnaly-mannage-app.vercel.app",
     process.env.FRONTEND_URL
-].filter(Boolean);
+].filter(Boolean).map(normalizeOrigin);
 
 app.use(cors({
     origin(origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (!origin || allowedOrigins.includes(normalizeOrigin(origin))) {
             return callback(null, true);
         }
 
@@ -20,6 +22,10 @@ app.use(cors({
 }));
 
 app.use(express.json());
+
+app.get("/health", (_req, res) => {
+    res.status(200).json({ status: "ok" });
+});
 
 // Meses permitidos para selecionar collections.
 const meses = [
@@ -131,6 +137,49 @@ app.put("/seguranca", async (req, res) => {
         res,
         "Segurança"
     );
+});
+
+// ==========================================
+// FROTAS
+// ==========================================
+
+app.put("/frotas", async (req, res) => {
+    try {
+        const frota = String(req.body?.frota ?? "").trim();
+        const mes = req.body?.mes;
+
+        if (!frota) {
+            return res.status(400).json({
+                message: "Frota inválida."
+            });
+        }
+
+        if (typeof mes !== "string" || !meses.includes(mes)) {
+            return res.status(400).json({
+                message: "Mês inválido."
+            });
+        }
+
+        const frotaEncontrada = await dbFrota.collection(mes).findOne({
+            frota: frota
+        });
+
+        if (!frotaEncontrada) {
+            return res.status(404).json({
+                message: "Frota não encontrada."
+            });
+        }
+
+        return res.status(200).json({
+            dados: frotaEncontrada
+        });
+    } catch (error) {
+        console.error("Erro ao consultar frota:", error);
+
+        return res.status(500).json({
+            message: "Erro interno ao consultar frota."
+        });
+    }
 });
 
 // ==========================================
