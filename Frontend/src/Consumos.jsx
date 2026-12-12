@@ -2,7 +2,8 @@ import { useState } from "react";
 import "./App.css";
 import minhaLogo from "./assets/minha_logo.png";
 import logoHorizonte from "./assets/images.jpg";
-
+import arquivoLUP from "./assets/LUP-de-Conducao.pdf";
+import arquivoTreinamento from "./assets/treino_consumo.pdf";
 function Consumos() {
   const [matricula, setMatricula] = useState("");
   const [dados, setDados] = useState(null);
@@ -73,12 +74,37 @@ function Consumos() {
     <div className="pagina">
 
       <div className="container">
-
+       
         <div className="cabecalho">
 
           <div className="horizonte">
             <img src={logoHorizonte} alt="Logo Horizonte" />
           </div>
+            
+
+
+<nav className="menu-superior">
+
+  <a
+    href={arquivoLUP}
+    download="LUP-de-Conducao.pdf"
+    className="menu-download"
+  >
+    <span>↓</span>
+    Baixar LUP
+  </a>
+
+  <a
+    href={arquivoTreinamento}
+    download="treino_consumo.pdf"
+    className="menu-download"
+  >
+    <span>↓</span>
+    Baixar Treinamento de Consumo
+  </a>
+
+</nav>
+
 
           <h1>Consulte a sua Media</h1>
 
