@@ -108,8 +108,8 @@ function Seguranca() {
             <img src={logoHorizonte} alt="Logo Horizonte" />
           </div>
 
-          <h1>Consulte seu Provedor</h1>
-
+          <h1>Consulte seu Prontuario</h1>
+          
           <p>
             Digite sua matrícula para consultar suas informações.
           </p>
